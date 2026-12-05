@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1230">
+<title>Form Personality — dari Nama sampai Galaksi</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" rel="stylesheet">
+
+<style>
+:root{
+  --night:#0f1230; --ink:#1b1d3a; --paper:#f6f4ff; --violet:#8b7bff; --violet-d:#5a49d6;
+  --mint:#4de8b8; --sun:#ffcf5c; --muted:#6a6d92; --line:#cfcbee;
+}
+*{-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:var(--night);color:var(--paper);font-family:'Figtree',system-ui,sans-serif;min-height:100vh;min-height:100dvh}
+h1,h2,.display{font-family:'Bricolage Grotesque','Figtree',sans-serif;letter-spacing:-.02em}
+#space{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.app{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:max(1.25rem,env(safe-area-inset-top)) 1rem calc(7rem + env(safe-area-inset-bottom))}
+
+/* hero */
+.hero{padding:1.5rem 0 1.25rem}
+.hero h1{font-weight:800;font-size:clamp(2rem,8.5vw,3.1rem);line-height:1.05;max-width:11em;margin:0 0 .75rem}
+.hero .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.12em}
+.hero .w>span{display:inline-block}
+.hero p{color:#c9c6ea;max-width:30em;margin:0}
+
+/* progress */
+.stepbar{position:sticky;top:0;z-index:5;padding:.7rem 0 .8rem;background:linear-gradient(var(--night) 70%,transparent)}
+.stepbar .meta{display:flex;justify-content:space-between;font-size:.85rem;color:#c9c6ea;margin-bottom:.45rem}
+.track{height:7px;border-radius:7px;background:rgba(255,255,255,.14);overflow:hidden}
+#fill{height:100%;width:0;border-radius:7px;background:linear-gradient(90deg,var(--violet),var(--mint))}
+
+/* panel */
+.panel{background:var(--paper);color:var(--ink);border-radius:1.4rem;padding:1.25rem 1.1rem 1.4rem;scroll-margin-top:4.5rem;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#wizard{padding:4px;margin:-4px}
+.swiper-slide{height:auto}
+.step-title{font-weight:800;font-size:1.55rem;margin:0 0 .2rem}
+.step-intro{color:var(--muted);margin:0 0 1.2rem;font-size:.95rem}
+
+/* form controls */
+.form-label{font-weight:600;font-size:.9rem;margin-bottom:.35rem;display:block}
+.form-label.req::after{content:" *";color:#d6336c}
+.form-control,.form-select{font-size:1rem;border:1.5px solid var(--line);border-radius:.8rem;padding:.65rem .85rem;background-color:#fff;color:var(--ink)}
+.form-control:focus,.form-select:focus{border-color:var(--violet);box-shadow:0 0 0 .22rem rgba(139,123,255,.28)}
+.form-control.is-invalid,.form-select.is-invalid{border-color:#d6336c;background-image:none}
+.input-group-text{border:1.5px solid var(--line);background:#ece9ff;color:var(--ink);border-radius:.8rem 0 0 .8rem}
+.input-group>.form-control:not(:first-child){border-radius:0 .8rem .8rem 0}
+.input-group>.form-control:first-child:not(:last-child){border-radius:.8rem 0 0 .8rem}
+.input-group>.btn{border-radius:0 .8rem .8rem 0}
+.hint{font-size:.8rem;color:var(--muted);margin-top:.3rem}
+input[type=color]{height:3rem;padding:.25rem;width:5rem}
+
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.btn-chip{border:1.5px solid var(--line);border-radius:2rem;padding:.42rem .95rem;background:#fff;color:var(--ink);font-size:.92rem;cursor:pointer;user-select:none;transition:background .15s,color .15s,border-color .15s}
+.btn-check:checked+.btn-chip{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn-check:focus-visible+.btn-chip{outline:3px solid var(--violet);outline-offset:2px}
+
+.range-row{display:flex;align-items:center;gap:.9rem}
+.range-row output{min-width:5.5rem;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:var(--violet-d)}
+.form-range::-webkit-slider-thumb{background:var(--violet-d)}
+.form-range::-moz-range-thumb{background:var(--violet-d)}
+.docs{display:grid;grid-template-columns:repeat(2,1fr);gap:.4rem 1rem}
+.form-check-input:checked{background-color:var(--violet-d);border-color:var(--violet-d)}
+.btn-add{border:1.5px dashed var(--violet);color:var(--violet-d);background:transparent;border-radius:.8rem;font-weight:600;padding:.45rem .9rem}
+.btn-add:hover{background:rgba(139,123,255,.12);color:var(--violet-d)}
+
+/* nav */
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(15,18,48,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:.75rem 1rem calc(.75rem + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.1)}
+.bottom .in{max-width:680px;margin:0 auto;display:flex;gap:.75rem}
+.btn-next{flex:1;background:var(--mint);color:#08162a;font-weight:700;border:0;border-radius:2rem;padding:.8rem 1.2rem;font-size:1rem}
+.btn-next:hover,.btn-next:focus-visible{background:#7ff0cc;color:#08162a}
+.btn-back{background:transparent;color:var(--paper);border:1.5px solid rgba(246,244,255,.35);border-radius:2rem;padding:.8rem 1.2rem;font-weight:600}
+.btn-back:hover{color:#fff;border-color:#fff}
+.btn-back:disabled{opacity:.35}
+.btn-next:focus-visible,.btn-back:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+/* review */
+.accordion-button{font-weight:700}
+.accordion-button:not(.collapsed){background:#ece9ff;color:var(--ink)}
+dl{margin:0}
+dt{font-size:.8rem;color:var(--muted);font-weight:600;margin-top:.55rem}
+dd{margin:0;word-break:break-word}
+
+.burst{position:fixed;left:50%;top:50%;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:2000}
+
+@media (min-width:576px){.panel{padding:1.75rem 1.75rem 2rem}.step-title{font-size:1.85rem}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="space" aria-hidden="true"></canvas>
+
+<main class="app">
+  <header class="hero">
+    <h1 id="title">Kenalan lengkap, dari nama sampai galaksi</h1>
+    <p data-aos="fade-up" data-aos-delay="500">Isi per langkah, bisa mundur kapan saja. Di akhir, semua jawabanmu terkirim lewat WhatsApp.</p>
+  </header>
+
+  <div class="stepbar" id="stepbar">
+    <div class="meta"><span id="stepLabel">Langkah 1</span><span id="stepPct">0%</span></div>
+    <div class="track" role="progressbar" aria-label="Kemajuan pengisian" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="track"><div id="fill"></div></div>
+  </div>
+
+  <form id="form" class="panel" novalidate autocomplete="off">
+    <div class="swiper" id="wizard">
+      <div class="swiper-wrapper">
+
+        <!-- 1 IDENTITAS -->
+        <section class="swiper-slide" data-title="Identitas">
+          <h2 class="step-title">Identitas</h2>
+          <p class="step-intro">Mulai dari yang paling dasar.</p>
+          <div class="row g-3">
+            <div class="f col-12"><label class="form-label req">Nama lengkap</label><input type="text" class="form-control" name="nama_lengkap" required minlength="2" autocomplete="name" placeholder="Nama sesuai akta"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label req">Nama panggilan</label><input type="text" class="form-control" name="panggilan" required autocomplete="nickname"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label req">Tanggal lahir</label><input type="date" class="form-control" name="tgl_lahir" id="tglLahir" required min="1940-01-01"></div>
+            <div class="f col-6"><label class="form-label">Umur</label><input type="number" class="form-control" name="umur" id="umur" min="1" max="120" inputmode="numeric" data-unit="tahun"></div>
+            <div class="f col-6"><label class="form-label">Jam lahir</label><input type="time" class="form-control" name="jam_lahir"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Zodiak</label><select class="form-select" name="zodiak" id="zodiak" data-opts="Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces"></select><div class="hint">Terisi otomatis dari tanggal lahir.</div></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Kelas</label><select class="form-select" name="kelas" data-opts="SD kelas 1|SD kelas 2|SD kelas 3|SD kelas 4|SD kelas 5|SD kelas 6|SMP kelas 7|SMP kelas 8|SMP kelas 9|SMA/SMK kelas 10|SMA/SMK kelas 11|SMA/SMK kelas 12|Kuliah|Sudah bekerja|Lainnya"></select></div>
+            <div class="f col-12"><div class="form-label">Golongan darah</div><div class="chips" data-type="radio" data-name="darah" data-opts="A|B|AB|O|Belum tahu"></div></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Agama</label><select class="form-select" name="agama" data-opts="Islam|Kristen|Katolik|Hindu|Buddha|Konghucu|Lainnya"></select></div>
+            <div class="f col-12"><div class="form-label">Status</div><div class="chips" data-type="radio" data-name="status" data-opts="Jomblo|Pacaran|Tunangan|Menikah|Rumit"></div></div>
+            <div class="f col-12" data-l="Hobi"><div class="form-label">Hobi</div><div class="chips mb-2" data-type="checkbox" data-name="hobi" data-opts="Membaca|Menulis|Gaming|Menggambar|Musik|Olahraga|Memasak|Fotografi|Coding|Traveling|Nonton|Berkebun"></div><input type="text" class="form-control" name="hobi_lain" placeholder="Hobi lainnya (opsional)"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Nomor HP</label><input type="tel" class="form-control" name="hp" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" pattern="[0-9+\- ]{8,16}"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Email</label><input type="email" class="form-control" name="email" autocomplete="email" inputmode="email"></div>
+          </div>
+        </section>
+
+        <!-- 2 PERCINTAAN -->
+        <section class="swiper-slide" data-title="Percintaan">
+          <h2 class="step-title">Percintaan</h2>
+          <p class="step-intro">Boleh dikosongkan kalau memang tidak ada.</p>
+          <div class="row g-3">
+            <div class="f col-12"><label class="form-label">Nama pacar</label><input type="text" class="form-control" name="pacar"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Jumlah mantan</label><input type="number" class="form-control" name="jumlah_mantan" id="jumlahMantan" min="0" max="15" inputmode="numeric" placeholder="0"></div>
+            <div class="f col-12"><div class="form-label">Nama mantan</div><div class="list" id="L-mantan" data-name="mantan" data-l="Nama mantan" data-ph="Nama mantan" data-start="0"></div><button type="button" class="btn btn-add btn-sm" data-add="L-mantan">+ Tambah mantan</button></div>
+          </div>
+        </section>
+
+        <!-- 3 KELUARGA -->
+        <section class="swiper-slide" data-title="Keluarga">
+          <h2 class="step-title">Keluarga</h2>
+          <p class="step-intro">Siapa saja yang ada di keluargamu.</p>
+          <div class="row g-3">
+            <div class="f col-12 col-sm-6"><label class="form-label">Nama bapak</label><input type="text" class="form-control" name="bapak"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Nama ibu</label><input type="text" class="form-control" name="ibu"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Anak ke-berapa</label><input type="number" class="form-control" name="anak_ke" min="1" max="20" inputmode="numeric"></div>
+            <div class="f col-12"><div class="form-label">Nama kakak</div><div class="list" id="L-kakak" data-name="kakak" data-l="Nama kakak" data-ph="Nama kakak" data-start="1"></div><button type="button" class="btn btn-add btn-sm" data-add="L-kakak">+ Tambah kakak</button></div>
+            <div class="f col-12"><div class="form-label">Nama adek</div><div class="list" id="L-adek" data-name="adek" data-l="Nama adek" data-ph="Nama adek" data-start="1"></div><button type="button" class="btn btn-add btn-sm" data-add="L-adek">+ Tambah adek</button></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Nama kakek</label><input type="text" class="form-control" name="kakek"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Nama nenek</label><input type="text" class="form-control" name="nenek"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Nama bibi</label><input type="text" class="form-control" name="bibi"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Nama paman</label><input type="text" class="form-control" name="paman"></div>
+            <div class="f col-12"><label class="form-label">Nama saudara</label><input type="text" class="form-control" name="saudara" placeholder="Sepupu, keponakan, dll."></div>
+          </div>
+        </section>
+
+        <!-- 4 UKURAN -->
+        <section class="swiper-slide" data-title="Ukuran tubuh">
+          <h2 class="step-title">Ukuran tubuh</h2>
+          <p class="step-intro">Geser slider untuk mengisi tinggi dan berat.</p>
+          <div class="row g-3">
+            <div class="f col-12"><label class="form-label">Tinggi badan</label><div class="range-row"><input type="range" class="form-range" name="tinggi" min="100" max="220" value="165" data-unit="cm"><output>belum diisi</output></div></div>
+            <div class="f col-12"><label class="form-label">Berat badan</label><div class="range-row"><input type="range" class="form-range" name="berat" min="20" max="150" value="55" data-unit="kg"><output>belum diisi</output></div></div>
+            <div class="f col-6"><label class="form-label">Ukuran sepatu</label><input type="number" class="form-control" name="sepatu" min="20" max="55" inputmode="numeric" placeholder="EU 42"></div>
+            <div class="f col-6"><label class="form-label">Ukuran baju</label><select class="form-select" name="baju" data-opts="XS|S|M|L|XL|XXL|XXXL"></select></div>
+            <div class="f col-6"><label class="form-label">Ukuran celana</label><input type="number" class="form-control" name="celana" min="20" max="60" inputmode="numeric"></div>
+            <div class="f col-6"><label class="form-label">Lebar pinggang</label><input type="number" class="form-control" name="pinggang" min="30" max="200" inputmode="numeric" data-unit="cm"></div>
+            <div class="f col-6"><label class="form-label">Panjang tangan</label><input type="number" class="form-control" name="tangan" min="20" max="120" inputmode="numeric" data-unit="cm"></div>
+            <div class="f col-6"><label class="form-label">Panjang kaki</label><input type="number" class="form-control" name="kaki" min="30" max="150" inputmode="numeric" data-unit="cm"></div>
+          </div>
+        </section>
+
+        <!-- 5 DOKUMEN & ALAMAT -->
+        <section class="swiper-slide" data-title="Dokumen &amp; alamat">
+          <h2 class="step-title">Dokumen &amp; alamat</h2>
+          <p class="step-intro">Cukup nyalakan saklar kalau punya. Jangan tulis nomor dokumennya di sini.</p>
+          <div class="row g-3">
+            <div class="f col-12"><div class="form-label">Dokumen yang dimiliki</div><div class="docs" data-docs="KTP|SIM|STNK|BPKB|KK"></div></div>
+            <div class="f col-12"><label class="form-label">Alamat rumah</label><textarea class="form-control" name="alamat" rows="3" autocomplete="street-address" placeholder="Jalan, nomor, gang"></textarea></div>
+            <div class="f col-6"><label class="form-label">RT</label><input type="text" class="form-control" name="rt" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3"></div>
+            <div class="f col-6"><label class="form-label">RW</label><input type="text" class="form-control" name="rw" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Kelurahan</label><input type="text" class="form-control" name="kelurahan"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Kecamatan</label><input type="text" class="form-control" name="kecamatan"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Kabupaten</label><input type="text" class="form-control" name="kabupaten"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Kota</label><input type="text" class="form-control" name="kota"></div>
+            <div class="f col-12"><label class="form-label">Provinsi</label><input type="text" class="form-control" name="provinsi" list="dl-prov" placeholder="Ketik atau pilih"><datalist id="dl-prov" data-opts="Aceh|Sumatera Utara|Sumatera Barat|Riau|Kepulauan Riau|Jambi|Sumatera Selatan|Bangka Belitung|Bengkulu|Lampung|DKI Jakarta|Banten|Jawa Barat|Jawa Tengah|DI Yogyakarta|Jawa Timur|Bali|Nusa Tenggara Barat|Nusa Tenggara Timur|Kalimantan Barat|Kalimantan Tengah|Kalimantan Selatan|Kalimantan Timur|Kalimantan Utara|Sulawesi Utara|Gorontalo|Sulawesi Tengah|Sulawesi Barat|Sulawesi Selatan|Sulawesi Tenggara|Maluku|Maluku Utara|Papua|Papua Barat|Papua Barat Daya|Papua Selatan|Papua Tengah|Papua Pegunungan"></datalist></div>
+          </div>
+        </section>
+
+        <!-- 6 ALAMAT KOSMIK -->
+        <section class="swiper-slide" data-title="Alamat kosmik">
+          <h2 class="step-title">Alamat kosmik</h2>
+          <p class="step-intro">Lanjutan alamat, sampai ke luar angkasa.</p>
+          <div class="row g-3">
+            <div class="f col-12 col-sm-6"><label class="form-label">Planet</label><input type="text" class="form-control" name="planet" placeholder="Bumi"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Galaksi</label><input type="text" class="form-control" name="galaksi" placeholder="Bima Sakti"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Langit</label><input type="text" class="form-control" name="langit"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Daratan</label><input type="text" class="form-control" name="daratan" placeholder="Asia"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Lautan</label><input type="text" class="form-control" name="lautan"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Kepulauan</label><input type="text" class="form-control" name="kepulauan" placeholder="Nusantara"></div>
+            <div class="f col-12"><label class="form-label">Samudra</label><input type="text" class="form-control" name="samudra" placeholder="Hindia"></div>
+          </div>
+        </section>
+
+        <!-- 7 FAVORIT -->
+        <section class="swiper-slide" data-title="Favorit">
+          <h2 class="step-title">Favorit</h2>
+          <p class="step-intro">Tambah baris kalau favoritnya lebih dari satu.</p>
+          <div class="row g-3">
+            <div class="f col-12 col-sm-6"><label class="form-label">Makanan favorit</label><input type="text" class="form-control" name="makanan"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Minuman favorit</label><input type="text" class="form-control" name="minuman"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Film favorit</label><input type="text" class="form-control" name="film"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Sinetron favorit</label><input type="text" class="form-control" name="sinetron"></div>
+            <div class="f col-12"><div class="form-label">Game favorit</div><div class="list" id="L-game" data-name="game" data-l="Game favorit" data-ph="Nama game" data-start="1"></div><button type="button" class="btn btn-add btn-sm" data-add="L-game">+ Tambah game</button></div>
+            <div class="f col-12"><div class="form-label">Anime favorit</div><div class="list" id="L-anime" data-name="anime" data-l="Anime favorit" data-ph="Judul anime" data-start="1"></div><button type="button" class="btn btn-add btn-sm" data-add="L-anime">+ Tambah anime</button></div>
+            <div class="f col-12"><div class="form-label">Drakor favorit</div><div class="list" id="L-drakor" data-name="drakor" data-l="Drakor favorit" data-ph="Judul drakor" data-start="1"></div><button type="button" class="btn btn-add btn-sm" data-add="L-drakor">+ Tambah drakor</button></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Waifu</label><input type="text" class="form-control" name="waifu"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Husbu</label><input type="text" class="form-control" name="husbu"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Bias</label><input type="text" class="form-control" name="bias"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Musik favorit</label><input type="search" class="form-control" name="musik" placeholder="Lagu atau penyanyi"></div>
+            <div class="f col-12"><label class="form-label">Warna favorit</label><div class="range-row"><input type="color" class="form-control form-control-color" name="warna" value="#8b7bff"><output>belum dipilih</output></div></div>
+          </div>
+        </section>
+
+        <!-- 8 SOSMED -->
+        <section class="swiper-slide" data-title="Sosial media">
+          <h2 class="step-title">Sosial media</h2>
+          <p class="step-intro">Username saja tanpa @ sudah cukup.</p>
+          <div class="row g-3">
+            <div class="f col-12"><label class="form-label">Channel YouTube</label><input type="url" class="form-control" name="youtube" inputmode="url" placeholder="https://youtube.com/@namamu"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Instagram</label><div class="input-group"><span class="input-group-text">@</span><input type="text" class="form-control" name="instagram" autocapitalize="none"></div></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Twitter / X</label><div class="input-group"><span class="input-group-text">@</span><input type="text" class="form-control" name="twitter" autocapitalize="none"></div></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Snapchat</label><input type="text" class="form-control" name="snapchat" autocapitalize="none"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Facebook</label><input type="text" class="form-control" name="facebook"></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">TikTok</label><div class="input-group"><span class="input-group-text">@</span><input type="text" class="form-control" name="tiktok" autocapitalize="none"></div></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Likee</label><input type="text" class="form-control" name="likee" autocapitalize="none"></div>
+          </div>
+        </section>
+
+        <!-- 9 SIFAT & BARANG -->
+        <section class="swiper-slide" data-title="Sifat &amp; barang">
+          <h2 class="step-title">Sifat &amp; barang</h2>
+          <p class="step-intro">Langkah terakhir sebelum cek ulang.</p>
+          <div class="row g-3">
+            <div class="f col-12"><div class="form-label">Sifat</div><div class="chips" data-type="checkbox" data-name="sifat" data-opts="Humoris|Pendiam|Ceria|Penyabar|Pemarah|Introvert|Ekstrovert|Pemalu|Kreatif|Pekerja keras|Santai|Perfeksionis"></div></div>
+            <div class="f col-12"><div class="form-label">Sikap</div>
+              <div class="mb-2"><div class="hint mt-0">Kesabaran</div><div class="range-row"><input type="range" class="form-range" name="sikap_sabar" data-l="Sikap: kesabaran" min="0" max="10" value="5" data-unit="/10"><output>belum diisi</output></div></div>
+              <div class="mb-2"><div class="hint mt-0">Percaya diri</div><div class="range-row"><input type="range" class="form-range" name="sikap_pd" data-l="Sikap: percaya diri" min="0" max="10" value="5" data-unit="/10"><output>belum diisi</output></div></div>
+              <div class="mb-2"><div class="hint mt-0">Disiplin</div><div class="range-row"><input type="range" class="form-range" name="sikap_disiplin" data-l="Sikap: disiplin" min="0" max="10" value="5" data-unit="/10"><output>belum diisi</output></div></div>
+              <div><div class="hint mt-0">Kepedulian</div><div class="range-row"><input type="range" class="form-range" name="sikap_peduli" data-l="Sikap: kepedulian" min="0" max="10" value="5" data-unit="/10"><output>belum diisi</output></div></div>
+            </div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Merk HP</label><input type="text" class="form-control" name="merk_hp" list="dl-hp"><datalist id="dl-hp" data-opts="Samsung|iPhone|Xiaomi|Oppo|Vivo|Realme|Infinix|Tecno|Poco|Google Pixel|Asus"></datalist></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Merk motor</label><input type="text" class="form-control" name="merk_motor" list="dl-motor"><datalist id="dl-motor" data-opts="Honda|Yamaha|Suzuki|Kawasaki|Vespa|TVS|Viar|Tidak punya"></datalist></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Merk mobil</label><input type="text" class="form-control" name="merk_mobil" list="dl-mobil"><datalist id="dl-mobil" data-opts="Toyota|Honda|Daihatsu|Suzuki|Mitsubishi|Wuling|Hyundai|BYD|Nissan|Mazda|Tidak punya"></datalist></div>
+            <div class="f col-12 col-sm-6"><label class="form-label">Tingkat rumah</label><input type="number" class="form-control" name="tingkat_rumah" min="1" max="10" inputmode="numeric" data-unit="lantai"></div>
+            <div class="f col-12"><label class="form-label">Alamat sekolah SD</label><textarea class="form-control" name="alamat_sd" rows="2"></textarea></div>
+            <div class="f col-12"><label class="form-label">Alamat sekolah SMP</label><textarea class="form-control" name="alamat_smp" rows="2"></textarea></div>
+            <div class="f col-12"><label class="form-label">Alamat sekolah SMA/SMK</label><textarea class="form-control" name="alamat_sma" rows="2"></textarea></div>
+            <div class="f col-12"><label class="form-label">Alamat tempat kerja</label><textarea class="form-control" name="alamat_kerja" rows="2"></textarea></div>
+          </div>
+        </section>
+
+        <!-- 10 REVIEW -->
+        <section class="swiper-slide" data-title="Cek &amp; kirim">
+          <h2 class="step-title">Cek &amp; kirim</h2>
+          <p class="step-intro" id="reviewCount">—</p>
+          <div class="accordion mb-3" id="reviewAcc"></div>
+          <button type="button" class="btn btn-add w-100" id="copyBtn">Salin teks jawaban</button>
+          <p class="hint mt-3 mb-0">Tombol di bawah membuka WhatsApp dengan pesan yang sudah terisi ke 0858-1704-8266. Kamu masih perlu menekan kirim di WhatsApp.</p>
+        </section>
+
+      </div>
+    </div>
+  </form>
+</main>
+
+<nav class="bottom" aria-label="Navigasi langkah">
+  <div class="in">
+    <button type="button" class="btn-back" id="back" disabled>Kembali</button>
+    <button type="button" class="btn-next" id="next">Lanjut</button>
+  </div>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+/* ====== konfigurasi ====== */
+const WA_NUMBER = '6285817048266';           // 085817048266 → format internasional
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const T = ms => reduce ? 0 : ms;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const Toast = Swal.mixin({toast:true, position:'top', showConfirmButton:false, timer:2400, timerProgressBar:true, background:'#f6f4ff', color:'#1b1d3a'});
+const Modal = Swal.mixin({background:'#f6f4ff', color:'#1b1d3a', confirmButtonColor:'#5a49d6', cancelButtonColor:'#6a6d92'});
+
+AOS.init({once:true, duration:650, disable:() => reduce});
+
+/* ====== judul: satu momen masuk ====== */
+(() => {
+  const h = $('#title');
+  h.innerHTML = h.textContent.split(' ').map(w => `<span class="w"><span>${w}</span></span>`).join(' ');
+  h.parentElement.classList.add('hero');
+  anime({targets:'#title .w>span', translateY:['110%',0], delay:anime.stagger(70), duration:T(800), easing:'easeOutExpo'});
+})();
+
+/* ====== bangun kontrol dari data-opts (tetap <input>/<select> asli) ====== */
+document.querySelectorAll('.chips').forEach(c => {
+  const {type, name, opts} = c.dataset;
+  c.innerHTML = opts.split('|').map((o,i) =>
+    `<input type="${type}" class="btn-check" name="${name}" id="${name}-${i}" value="${esc(o)}"><label class="btn-chip" for="${name}-${i}">${esc(o)}</label>`).join('');
+});
+document.querySelectorAll('select[data-opts]').forEach(s => {
+  s.innerHTML = '<option value="">Pilih…</option>' + s.dataset.opts.split('|').map(o => `<option>${esc(o)}</option>`).join('');
+});
+document.querySelectorAll('datalist[data-opts]').forEach(d => {
+  d.innerHTML = d.dataset.opts.split('|').map(o => `<option value="${esc(o)}">`).join('');
+});
+document.querySelectorAll('.docs').forEach(d => {
+  d.innerHTML = d.dataset.docs.split('|').map((x,i) =>
+    `<div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="dok" data-bool data-l="${x}" id="dok${i}"><label class="form-check-label" for="dok${i}">Punya ${x}</label></div>`).join('');
+});
+/* hubungkan label ↔ kontrol */
+document.querySelectorAll('.f > label.form-label').forEach((l,i) => {
+  const c = l.parentElement.querySelector('input,select,textarea');
+  if (!c) return;
+  c.id = c.id || 'c' + i;
+  l.htmlFor = c.id;
+});
+
+/* ====== daftar dinamis (mantan, kakak, adek, game, anime, drakor) ====== */
+let sw; // swiper
+const refreshH = () => setTimeout(() => sw && sw.updateAutoHeight(250), 30);
+function addRow(list, focus) {
+  const r = document.createElement('div');
+  r.className = 'input-group mb-2';
+  r.innerHTML = `<input type="text" class="form-control" name="${list.dataset.name}" placeholder="${list.dataset.ph}" aria-label="${list.dataset.l}" autocomplete="off"><button class="btn btn-outline-secondary" type="button" aria-label="Hapus baris">✕</button>`;
+  list.appendChild(r);
+  if (!reduce) gsap.from(r, {opacity:0, y:-8, duration:.3, clearProps:'all'});
+  if (focus) r.querySelector('input').focus();
+  refreshH();
+  return r;
+}
+document.querySelectorAll('.list').forEach(l => { for (let i = 0; i < +l.dataset.start; i++) addRow(l, false); });
+const jm = $('#jumlahMantan'), lm = $('#L-mantan');
+document.addEventListener('click', e => {
+  const add = e.target.closest('[data-add]');
+  if (add) {
+    const list = document.getElementById(add.dataset.add);
+    addRow(list, true);
+    if (list === lm) jm.value = Math.max(+jm.value || 0, lm.children.length);
+  }
+  const del = e.target.closest('.list .btn');
+  if (del) { del.parentElement.remove(); refreshH(); }
+});
+jm.addEventListener('input', () => {
+  const n = Math.min(+jm.value || 0, 15);
+  while (lm.children.length < n) addRow(lm, false);
+});
+
+/* ====== zodiak & umur otomatis dari tanggal lahir ====== */
+const Z = [['Capricorn',1,19],['Aquarius',2,18],['Pisces',3,20],['Aries',4,19],['Taurus',5,20],['Gemini',6,20],['Cancer',7,22],['Leo',8,22],['Virgo',9,22],['Libra',10,22],['Scorpio',11,21],['Sagittarius',12,21],['Capricorn',12,31]];
+$('#tglLahir').max = new Date().toISOString().slice(0,10);
+$('#tglLahir').addEventListener('change', e => {
+  const d = new Date(e.target.value); if (isNaN(d)) return;
+  const m = d.getMonth()+1, day = d.getDate();
+  $('#zodiak').value = Z.find(([n,mm,dd]) => m < mm || (m === mm && day <= dd))[0];
+  const now = new Date();
+  let age = now.getFullYear() - d.getFullYear();
+  if (now < new Date(now.getFullYear(), d.getMonth(), d.getDate())) age--;
+  if (age >= 0) $('#umur').value = age;
+});
+
+/* ====== slider & warna ====== */
+document.addEventListener('input', e => {
+  const el = e.target;
+  el.classList.remove('is-invalid');
+  if (el.type === 'range' || el.type === 'color') {
+    el.dataset.touched = '1';
+    const o = el.parentElement.querySelector('output');
+    o.textContent = el.type === 'color' ? el.value : el.value + (el.dataset.unit ? ' ' + el.dataset.unit.replace('/10','/10') : '');
+    if (el.dataset.unit === '/10') o.textContent = el.value + '/10';
+  }
+});
+
+/* ====== wizard ====== */
+const slides = [...document.querySelectorAll('.swiper-slide')];
+const N = slides.length;
+sw = new Swiper('#wizard', {allowTouchMove:false, autoHeight:true, speed:T(420), spaceBetween:24, a11y:false});
+
+function labelOf(el) {
+  return el.dataset.l ?? el.closest('[data-l]')?.dataset.l ?? el.closest('.f')?.querySelector('.form-label')?.textContent.trim() ?? el.name;
+}
+
+function validate(slide) {
+  slide.querySelectorAll('.is-invalid').forEach(e => e.classList.remove('is-invalid'));
+  const bad = [...slide.querySelectorAll('input,select,textarea')].filter(el => !el.checkValidity());
+  if (!bad.length) return true;
+  bad.forEach(e => e.classList.add('is-invalid'));
+  const first = bad[0];
+  first.focus();
+  Toast.fire({icon:'warning', title:'Periksa isian: ' + labelOf(first)});
+  if (!reduce) gsap.fromTo(first.closest('.f'), {x:-8}, {x:0, duration:.6, ease:'elastic.out(1,.3)'});
+  return false;
+}
+
+function collect() {
+  return slides.map(sl => {
+    const map = new Map();
+    const push = (l, v) => { v = String(v).trim(); if (v) (map.get(l) || map.set(l, []).get(l)).push(v); };
+    sl.querySelectorAll('input[name],select[name],textarea[name]').forEach(el => {
+      const l = labelOf(el);
+      if (el.type === 'radio') { if (el.checked) push(l, el.value); return; }
+      if (el.type === 'checkbox') {
+        if (el.dataset.bool !== undefined) push(l, el.checked ? 'Ada' : 'Belum ada');
+        else if (el.checked) push(l, el.value);
+        return;
+      }
+      if ((el.type === 'range' || el.type === 'color') && !el.dataset.touched) return;
+      let v = el.value;
+      if (v && el.dataset.unit) v += (el.dataset.unit === '/10' ? '/10' : ' ' + el.dataset.unit);
+      push(l, v);
+    });
+    return {title: sl.dataset.title, items: [...map]};
+  }).filter(s => s.items.length);
+}
+
+function buildText() {
+  let t = '*FORM PERSONALITY*\n_' + new Date().toLocaleDateString('id-ID', {dateStyle:'long'}) + '_\n';
+  collect().forEach(s => {
+    t += '\n*' + s.title + '*\n';
+    s.items.forEach(([l,v]) => t += '• ' + l + ': ' + v.join(', ') + '\n');
+  });
+  return t.trim();
+}
+
+function renderReview() {
+  const d = collect();
+  const total = d.reduce((a,s) => a + s.items.length, 0);
+  $('#reviewCount').textContent = total ? `${total} jawaban terisi di ${d.length} bagian. Cek dulu sebelum dikirim.` : 'Belum ada jawaban yang terisi.';
+  $('#reviewAcc').innerHTML = d.map((s,i) => `
+    <div class="accordion-item">
+      <h3 class="accordion-header"><button class="accordion-button ${i ? 'collapsed' : ''}" type="button" data-bs-toggle="collapse" data-bs-target="#rv${i}">${s.title}<span class="badge text-bg-secondary ms-2">${s.items.length}</span></button></h3>
+      <div id="rv${i}" class="accordion-collapse collapse ${i ? '' : 'show'}" data-bs-parent="#reviewAcc">
+        <div class="accordion-body"><dl>${s.items.map(([l,v]) => `<dt>${esc(l)}</dt><dd>${esc(v.join(', '))}</dd>`).join('')}</dl></div>
+      </div>
+    </div>`).join('');
+  AOS.refreshHard();
+  refreshH();
+}
+
+function onStep(i, first) {
+  slides.forEach((s,k) => s.inert = k !== i);
+  const p = (i + 1) / N, pct = Math.round(p * 100);
+  anime({targets:'#fill', width:pct + '%', duration:T(550), easing:'easeOutQuad'});
+  $('#stepLabel').textContent = `Langkah ${i+1} dari ${N} · ${slides[i].dataset.title.replace(/&amp;/g,'&')}`;
+  $('#stepPct').textContent = pct + '%';
+  $('#track').setAttribute('aria-valuenow', pct);
+  $('#back').disabled = i === 0;
+  $('#next').textContent = i === N - 1 ? 'Kirim ke WhatsApp' : 'Lanjut';
+  if (window.planetStep) window.planetStep(p);
+  if (i === N - 1) renderReview();
+  const fields = slides[i].querySelectorAll('.f, .accordion');
+  if (!reduce) gsap.from(fields, {y:14, opacity:0, duration:.45, stagger:Math.min(.04, .6 / Math.max(fields.length,1)), ease:'power2.out', clearProps:'all'});
+  if (!first) $('.panel').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'});
+  refreshH();
+}
+sw.on('slideChange', () => onStep(sw.activeIndex, false));
+onStep(0, true);
+
+function go(d) {
+  const i = sw.activeIndex, j = i + d;
+  if (j < 0) return;
+  if (j >= N) return send();
+  if (d > 0 && !validate(slides[i])) return;
+  sw.slideTo(j);
+}
+$('#next').addEventListener('click', () => go(1));
+$('#back').addEventListener('click', () => go(-1));
+$('#form').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !['checkbox','radio','button'].includes(e.target.type)) { e.preventDefault(); go(1); }
+});
+$('#form').addEventListener('submit', e => e.preventDefault());
+
+/* ====== kirim via WhatsApp ====== */
+function burst() {
+  if (reduce) return;
+  const cols = ['#8b7bff','#4de8b8','#ffcf5c','#f6f4ff'];
+  const dots = Array.from({length:26}, (_,i) => {
+    const d = document.createElement('i'); d.className = 'burst'; d.style.background = cols[i % 4];
+    document.body.appendChild(d); return d;
+  });
+  anime({targets:dots, translateX:() => anime.random(-170,170), translateY:() => anime.random(-220,120), scale:[1,0], opacity:[1,0], duration:1100, easing:'easeOutExpo', complete:() => dots.forEach(d => d.remove())});
+}
+function send() {
+  const text = buildText();
+  if (collect().length === 0) return Toast.fire({icon:'info', title:'Isi minimal satu jawaban dulu'});
+  const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+  Modal.fire({
+    icon:'question', title:'Siap dikirim?',
+    html:'Pesan akan dibuka di WhatsApp ke <b>0858-1704-8266</b>. Tekan kirim di sana untuk menyelesaikan.',
+    showCancelButton:true, confirmButtonText:'Buka WhatsApp', cancelButtonText:'Cek lagi'
+  }).then(r => {
+    if (!r.isConfirmed) return;
+    burst();
+    const w = window.open(url, '_blank', 'noopener');
+    if (!w) location.href = url;
+    setTimeout(() => Modal.fire({icon:'success', title:'WhatsApp terbuka', text:'Kalau tidak muncul, salin teks jawaban lalu kirim manual.', confirmButtonText:'Oke'}), 700);
+  });
+}
+$('#copyBtn').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(buildText()); Toast.fire({icon:'success', title:'Teks tersalin'}); }
+  catch { Toast.fire({icon:'error', title:'Gagal menyalin'}); }
+});
+
+/* ====== Three.js: planet yang berubah mengikuti kemajuan ====== */
+(() => {
+  if (!window.THREE) return;
+  const canvas = $('#space');
+  const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(55, 1, .1, 200); cam.position.z = 9;
+
+  const group = new THREE.Group();
+  const core = new THREE.Mesh(new THREE.SphereGeometry(1.45, 32, 32), new THREE.MeshBasicMaterial({color:0x151a4a}));
+  const planet = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6, 2), new THREE.MeshBasicMaterial({color:0x8b7bff, wireframe:true, transparent:true, opacity:.6}));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.6, .03, 8, 140), new THREE.MeshBasicMaterial({color:0xffcf5c}));
+  ring.rotation.x = 1.25;
+  group.add(core, planet, ring); scene.add(group);
+
+  const n = 900, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n * 3; i++) pos[i] = (Math.random() - .5) * 80;
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const stars = new THREE.Points(sg, new THREE.PointsMaterial({color:0xcfc8ff, size:.09, transparent:true, opacity:.8}));
+  scene.add(stars);
+
+  function resize() {
+    const w = innerWidth, h = innerHeight, a = w / h;
+    renderer.setSize(w, h, false); cam.aspect = a; cam.updateProjectionMatrix();
+    const halfH = Math.tan(THREE.MathUtils.degToRad(27.5)) * 9, halfW = halfH * a;
+    const s = a < 1 ? .5 : .85;
+    group.scale.setScalar(s);
+    group.position.set(halfW * .62, halfH * .6, 0);
+  }
+  addEventListener('resize', resize); resize();
+
+  const c1 = new THREE.Color(0x8b7bff), c2 = new THREE.Color(0x4de8b8), st = {t:0};
+  window.planetStep = p => {
+    gsap.to(st, {t:p, duration:T(1) || .001, ease:'power2.inOut', onUpdate:() => planet.material.color.lerpColors(c1, c2, st.t)});
+    if (reduce) { group.rotation.y = p * 6; ring.rotation.x = 1.25 - p * .8; return; }
+    gsap.to(group.rotation, {y:p * Math.PI * 2, duration:1.2, ease:'power3.inOut'});
+    gsap.to(ring.rotation, {x:1.25 - p * .8, duration:1.2, ease:'power3.inOut'});
+    gsap.fromTo(group.scale, {x:group.scale.x * 1.18, y:group.scale.y * 1.18, z:group.scale.z * 1.18}, {x:group.scale.x, y:group.scale.y, z:group.scale.z, duration:.8, ease:'elastic.out(1,.5)', overwrite:true});
+  };
+
+  let mx = 0, my = 0;
+  addEventListener('pointermove', e => { mx = (e.clientX / innerWidth - .5); my = (e.clientY / innerHeight - .5); }, {passive:true});
+  gsap.ticker.add(() => {
+    if (!reduce) {
+      planet.rotation.y += .003; planet.rotation.x += .0008;
+      stars.rotation.y += .0002;
+      cam.position.x += (mx * 1.2 - cam.position.x) * .04;
+      cam.position.y += (-my * 1.2 - cam.position.y) * .04;
+      cam.lookAt(0, 0, 0);
+    }
+    renderer.render(scene, cam);
+  });
+})();
+</script>
+</body>
+</html>
